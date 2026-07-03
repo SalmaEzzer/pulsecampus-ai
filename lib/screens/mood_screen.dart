@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:hive/hive.dart';
 
 import '../services/analytics_service.dart';
+import '../services/supabase_service.dart';
 
 class MoodScreen extends StatefulWidget {
   const MoodScreen({super.key});
@@ -42,15 +43,17 @@ class _MoodScreenState extends State<MoodScreen> {
 
   Future<void> saveCheckIn() async {
     final moodBox = Hive.box('moodBox');
-
-    await moodBox.add({
+    final checkIn = {
       'date': DateTime.now().toIso8601String(),
       'mood': moods[selectedMood][1],
       'emoji': moods[selectedMood][0],
       'energy': (energy * 100).round(),
       'stress': (stress * 100).round(),
       'journal': journalController.text.trim(),
-    });
+    };
+
+    await moodBox.add(checkIn);
+    await SupabaseService.instance.syncMoodCheckIn(checkIn);
 
     if (!mounted) return;
 
@@ -351,7 +354,9 @@ class _MoodScreenState extends State<MoodScreen> {
               Text(
                 trend,
                 style: GoogleFonts.plusJakartaSans(
-                  color: trend.startsWith("-") ? const Color(0xFFE57373) : green,
+                  color: trend.startsWith("-")
+                      ? const Color(0xFFE57373)
+                      : green,
                   fontSize: 13,
                   fontWeight: FontWeight.w900,
                 ),
@@ -378,7 +383,9 @@ class _MoodScreenState extends State<MoodScreen> {
   }
 
   String _energyTrend(List<Map<String, dynamic>> entries) {
-    final validEntries = entries.where((item) => item['hasData'] == true).toList();
+    final validEntries = entries
+        .where((item) => item['hasData'] == true)
+        .toList();
     if (validEntries.length < 2) return "New";
 
     final first = int.tryParse(validEntries.first['energy'].toString()) ?? 0;
@@ -476,16 +483,10 @@ class _MoodScreenState extends State<MoodScreen> {
       final item = byDay[key];
 
       if (item == null) {
-        return {
-          'date': day.toIso8601String(),
-          'hasData': false,
-        };
+        return {'date': day.toIso8601String(), 'hasData': false};
       }
 
-      return {
-        ...item,
-        'hasData': true,
-      };
+      return {...item, 'hasData': true};
     });
   }
 

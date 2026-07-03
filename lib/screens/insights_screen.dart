@@ -5,6 +5,7 @@ import 'package:hive/hive.dart';
 import '../services/analytics_service.dart';
 import '../services/burnout_service.dart';
 import '../services/gemini_service.dart';
+import '../services/supabase_service.dart';
 
 class InsightsScreen extends StatefulWidget {
   const InsightsScreen({super.key});
@@ -86,6 +87,10 @@ Finished: ${item['finishedAt'] ?? 'Unknown'}
     );
 
     await Hive.box('aiBox').put('lastAdvice', advice);
+    await SupabaseService.instance.saveAiResult(
+      type: 'personal_recommendation',
+      content: advice,
+    );
 
     if (!mounted) return;
 
@@ -109,6 +114,10 @@ Finished: ${item['finishedAt'] ?? 'Unknown'}
     );
 
     await Hive.box('aiBox').put('dailyPlan', plan);
+    await SupabaseService.instance.saveAiResult(
+      type: 'daily_plan',
+      content: plan,
+    );
 
     if (!mounted) return;
 
@@ -132,6 +141,10 @@ Finished: ${item['finishedAt'] ?? 'Unknown'}
     );
 
     await Hive.box('aiBox').put('weeklyReport', report);
+    await SupabaseService.instance.saveAiResult(
+      type: 'weekly_report',
+      content: report,
+    );
 
     if (!mounted) return;
 

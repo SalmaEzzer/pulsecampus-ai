@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:hive/hive.dart';
 
 import '../services/streak_service.dart';
+import '../services/supabase_service.dart';
 
 class FocusScreen extends StatefulWidget {
   const FocusScreen({super.key});
@@ -61,16 +62,19 @@ class _FocusScreenState extends State<FocusScreen> {
 
     final focusBox = Hive.box('focusBox');
     final endTime = DateTime.now();
-    final startTime = sessionStartedAt ?? endTime.subtract(Duration(minutes: minutes));
-
-    await focusBox.add({
+    final startTime =
+        sessionStartedAt ?? endTime.subtract(Duration(minutes: minutes));
+    final session = {
       'date': endTime.toIso8601String(),
       'startedAt': startTime.toIso8601String(),
       'finishedAt': endTime.toIso8601String(),
       'minutes': minutes,
       'type': 'Pomodoro',
       'completed': completed,
-    });
+    };
+
+    await focusBox.add(session);
+    await SupabaseService.instance.syncFocusSession(session);
 
     sessionSaved = true;
 
@@ -144,7 +148,9 @@ class _FocusScreenState extends State<FocusScreen> {
         SnackBar(
           behavior: SnackBarBehavior.floating,
           backgroundColor: dark,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
           content: const Text("Focus for at least 1 minute before saving"),
         ),
       );
@@ -227,7 +233,8 @@ class _FocusScreenState extends State<FocusScreen> {
         : (totalSeconds - remainingSeconds) / totalSeconds;
     final sessions = focusSessionsCount();
     final todayMinutes = todayFocusMinutes();
-    final liveTodayMinutes = todayMinutes + (sessionSaved ? 0 : elapsedMinutes());
+    final liveTodayMinutes =
+        todayMinutes + (sessionSaved ? 0 : elapsedMinutes());
     final dailyGoalMinutes = dailyGoalHours * 60;
     final goalProgress = dailyGoalMinutes == 0
         ? 0.0

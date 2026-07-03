@@ -47,3 +47,8 @@ android/local.properties
 *.keystore
 *.jks
 .env
+
+# Firebase / Node backend
+backend/functions/node_modules/
+firebase-debug.log
+supabase/.temp/

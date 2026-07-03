@@ -1,6 +1,7 @@
 import 'package:google_generative_ai/google_generative_ai.dart';
 
 import '../config/gemini_config.dart';
+import 'supabase_service.dart';
 
 class GeminiService {
   GeminiService()
@@ -103,6 +104,17 @@ $prompt
       burnoutRisk: burnoutRisk,
     );
 
+    final cloudResponse = await SupabaseService.instance.generateGeminiCoach(
+      type: 'personal_recommendation',
+      moodSummary: moodSummary,
+      focusSummary: focusSummary,
+      burnoutScore: burnoutScore,
+      burnoutRisk: burnoutRisk,
+    );
+    if (cloudResponse != null && _looksComplete(cloudResponse)) {
+      return cloudResponse;
+    }
+
     final prompt =
         '''
 Mood data:
@@ -148,6 +160,17 @@ Rules:
       burnoutRisk: burnoutRisk,
     );
 
+    final cloudResponse = await SupabaseService.instance.generateGeminiCoach(
+      type: 'weekly_report',
+      moodSummary: moodSummary,
+      focusSummary: focusSummary,
+      burnoutScore: burnoutScore,
+      burnoutRisk: burnoutRisk,
+    );
+    if (cloudResponse != null && _looksComplete(cloudResponse)) {
+      return cloudResponse;
+    }
+
     final prompt =
         '''
 Create a weekly student wellbeing report.
@@ -189,6 +212,17 @@ Rules:
     required String burnoutRisk,
   }) async {
     final fallback = _localDailyPlanFallback(burnoutRisk: burnoutRisk);
+
+    final cloudResponse = await SupabaseService.instance.generateGeminiCoach(
+      type: 'daily_plan',
+      moodSummary: moodSummary,
+      focusSummary: focusSummary,
+      burnoutScore: burnoutScore,
+      burnoutRisk: burnoutRisk,
+    );
+    if (cloudResponse != null && _looksComplete(cloudResponse)) {
+      return cloudResponse;
+    }
 
     final prompt =
         '''

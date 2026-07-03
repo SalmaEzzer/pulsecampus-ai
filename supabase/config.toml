@@ -1,0 +1,4 @@
+project_id = "guoesddwifoisympzpnf"
+
+[functions.gemini-coach]
+verify_jwt = true
